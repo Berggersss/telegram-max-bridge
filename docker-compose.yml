@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  telegram-max-bridge:
+    build: .
+    container_name: telegram-max-bridge
+    restart: unless-stopped
+    environment:
+      # Telegram Bot
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+
+      # MAX (GREEN-API)
+      - MAX_INSTANCE_ID=${MAX_INSTANCE_ID}
+      - MAX_API_TOKEN=${MAX_API_TOKEN}
+      - MAX_TARGET_CHAT_ID=${MAX_TARGET_CHAT_ID}
+
+      # Опционально: фильтр по группе Telegram
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+
+      # Логирование
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+    volumes:
+      # Монтируем логи (опционально)
+      - ./logs:/app/logs
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    # Ограничения ресурсов
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'

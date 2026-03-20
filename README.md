@@ -1,1 +1,0 @@
-# telegram-max-bridge
